@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Discover your zodiac sign</title>
+<meta name="description" content="Descubra o seu signo do zodíaco, explore as características de cada signo e consulte o calendário zodiacal completo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Jost:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-deep:#0B0F2E;
+    --bg-panel:#121A3D;
+    --bg-panel-alt:#1B2450;
+    --bg-panel-hover:#212C5C;
+    --gold:#C9A227;
+    --gold-soft:#E4C766;
+    --lavender:#9B93D9;
+    --text-primary:#F1EDE1;
+    --text-muted:#8891B8;
+    --line:rgba(201,162,39,0.22);
+    --line-soft:rgba(155,147,217,0.18);
+    --shadow: 0 20px 60px rgba(0,0,0,0.45);
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+
+  body{
+    margin:0;
+    min-height:100vh;
+    background:
+      radial-gradient(ellipse 80% 50% at 50% -10%, rgba(155,147,217,0.14), transparent 60%),
+      radial-gradient(ellipse 60% 40% at 85% 15%, rgba(201,162,39,0.08), transparent 55%),
+      var(--bg-deep);
+    color:var(--text-primary);
+    font-family:'Jost', sans-serif;
+    font-weight:300;
+    letter-spacing:0.01em;
+    overflow-x:hidden;
+  }
+
+  /* subtle starfield */
+  .stars{
+    position:fixed; inset:0; z-index:0; pointer-events:none;
+    background-image:
+      radial-gradient(1px 1px at 10% 20%, rgba(241,237,225,0.5), transparent),
+      radial-gradient(1px 1px at 80% 10%, rgba(241,237,225,0.4), transparent),
+      radial-gradient(1.5px 1.5px at 60% 70%, rgba(201,162,39,0.5), transparent),
+      radial-gradient(1px 1px at 30% 85%, rgba(241,237,225,0.35), transparent),
+      radial-gradient(1px 1px at 90% 60%, rgba(155,147,217,0.5), transparent),
+      radial-gradient(1.5px 1.5px at 45% 35%, rgba(241,237,225,0.4), transparent),
+      radial-gradient(1px 1px at 20% 55%, rgba(201,162,39,0.4), transparent),
+      radial-gradient(1px 1px at 70% 90%, rgba(241,237,225,0.3), transparent);
+    background-repeat:no-repeat;
+    opacity:0.8;
+  }
+
+  a{color:inherit;}
+  button{font-family:inherit;}
+
+  :focus-visible{
+    outline:2px solid var(--gold-soft);
+    outline-offset:3px;
+    border-radius:4px;
+  }
+
+  h1,h2,h3{font-family:'Cormorant Garamond', serif; margin:0;}
+
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.68rem;
+    letter-spacing:0.22em;
+    text-transform:uppercase;
+    color:var(--gold);
+    display:block;
+    margin-bottom:6px;
+  }
+
+  /* ---------- Header ---------- */
+  header.site-head{
+    position:relative; z-index:2;
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:24px;
+    padding:34px clamp(18px,4vw,56px) 20px;
+    border-bottom:1px solid var(--line);
+    flex-wrap:wrap;
+  }
+
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:14px;
+  }
+  .brand-glyph{
+    font-size:2.1rem;
+    color:var(--gold);
+    line-height:1;
+    text-shadow:0 0 18px rgba(201,162,39,0.45);
+  }
+  .brand h1{
+    font-style:italic;
+    font-weight:500;
+    font-size:clamp(1.5rem, 3vw, 2.15rem);
+    color:var(--text-primary);
+  }
+  .brand p{
+    margin:2px 0 0;
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.68rem;
+    letter-spacing:0.16em;
+    text-transform:uppercase;
+    color:var(--text-muted);
+  }
+
+  .clock-block{
+    text-align:right;
+    font-family:'JetBrains Mono', monospace;
+  }
+  .clock-block .time{
+    font-size:clamp(1.6rem,3vw,2.1rem);
+    color:var(--gold-soft);
+    letter-spacing:0.03em;
+    line-height:1;
+  }
+  .clock-block .date{
+    margin-top:6px;
+    font-size:0.78rem;
+    color:var(--text-muted);
+    text-transform:capitalize;
+  }
+  .clock-block .today-sign{
+    margin-top:10px;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:6px 14px;
+    border:1px solid var(--line);
+    border-radius:999px;
+    font-family:'Jost', sans-serif;
+    font-size:0.8rem;
+    color:var(--lavender);
+    background:rgba(155,147,217,0.06);
+  }
+  .clock-block .today-sign .g{ font-size:1.1rem; color:var(--gold); }
+
+  /* ---------- Layout ---------- */
+  main{
+    position:relative; z-index:1;
+    display:grid;
+    grid-template-columns:280px minmax(0,1fr) 300px;
+    gap:0;
+    align-items:start;
+  }
+
+  .panel{
+    padding:30px 22px 60px;
+    min-height:640px;
+  }
+  .panel.left{ border-right:1px solid var(--line-soft); }
+  .panel.right{ border-left:1px solid var(--line-soft); }
+
+  .panel h2{
+    font-style:italic;
+    font-weight:500;
+    font-size:1.5rem;
+    color:var(--text-primary);
+    margin-bottom:4px;
+  }
+  .panel .sub{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.65rem;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--text-muted);
+    margin-bottom:20px;
+    display:block;
+  }
+
+  /* sign list (left) */
+  .sign-list{
+    list-style:none; margin:0; padding:0;
+    display:flex; flex-direction:column; gap:6px;
+  }
+  .sign-list button{
+    width:100%;
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:10px 12px;
+    background:transparent;
+    border:1px solid transparent;
+    border-radius:8px;
+    color:var(--text-primary);
+    cursor:pointer;
+    text-align:left;
+    transition:background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+    font-size:0.92rem;
+  }
+  .sign-list button .g{
+    font-size:1.25rem;
+    color:var(--gold);
+    width:22px;
+    text-align:center;
+    flex-shrink:0;
+  }
+  .sign-list button .dates-mini{
+    margin-left:auto;
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.62rem;
+    color:var(--text-muted);
+  }
+  .sign-list button:hover{
+    background:var(--bg-panel-alt);
+    border-color:var(--line-soft);
+  }
+  .sign-list button.active{
+    background:var(--bg-panel-hover);
+    border-color:var(--gold);
+  }
+  .sign-list button.active .g{ color:var(--gold-soft); }
+
+  .detail-box{
+    margin-top:22px;
+    padding:20px;
+    background:var(--bg-panel);
+    border:1px solid var(--line);
+    border-radius:12px;
+    min-height:150px;
+  }
+  .detail-box .placeholder{
+    color:var(--text-muted);
+    font-size:0.85rem;
+    font-style:italic;
+    font-family:'Cormorant Garamond', serif;
+  }
+  .detail-box .d-head{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:10px;
+  }
+  .detail-box .d-head .g{ font-size:1.6rem; color:var(--gold); }
+  .detail-box .d-head h3{
+    font-style:italic;
+    font-weight:500;
+    font-size:1.25rem;
+  }
+  .detail-box .d-range{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.68rem;
+    color:var(--text-muted);
+    margin-bottom:14px;
+    letter-spacing:0.04em;
+  }
+  .trait-tags{
+    display:flex; flex-wrap:wrap; gap:8px;
+  }
+  .trait-tags span{
+    padding:5px 11px;
+    border:1px solid var(--line);
+    border-radius:999px;
+    font-size:0.72rem;
+    color:var(--lavender);
+    background:rgba(155,147,217,0.05);
+  }
+
+  /* months list (right) */
+  .month-list{
+    list-style:none; margin:0; padding:0;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:8px;
+  }
+  .month-list button{
+    padding:12px 8px;
+    background:transparent;
+    border:1px solid var(--line-soft);
+    border-radius:8px;
+    color:var(--text-primary);
+    cursor:pointer;
+    font-size:0.82rem;
+    font-family:'JetBrains Mono', monospace;
+    letter-spacing:0.05em;
+    text-transform:uppercase;
+    transition:background 0.15s ease, border-color 0.15s ease;
+  }
+  .month-list button:hover{
+    background:var(--bg-panel-alt);
+    border-color:var(--gold);
+  }
+  .month-list button.active{
+    background:var(--bg-panel-hover);
+    border-color:var(--gold);
+    color:var(--gold-soft);
+  }
+
+  .month-detail{
+    margin-top:22px;
+    padding:18px;
+    background:var(--bg-panel);
+    border:1px solid var(--line);
+    border-radius:12px;
+    min-height:150px;
+  }
+  .month-detail .placeholder{
+    color:var(--text-muted);
+    font-size:0.85rem;
+    font-style:italic;
+    font-family:'Cormorant Garamond', serif;
+  }
+  .month-detail .m-title{
+    font-family:'Cormorant Garamond', serif;
+    font-style:italic;
+    font-size:1.15rem;
+    color:var(--gold-soft);
+    margin-bottom:12px;
+  }
+  .m-sign-row{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:8px 0;
+    border-top:1px solid var(--line-soft);
+  }
+  .m-sign-row:first-of-type{ border-top:none; }
+  .m-sign-row .g{ font-size:1.3rem; color:var(--gold); }
+  .m-sign-row .m-info b{
+    display:block;
+    font-size:0.9rem;
+    font-weight:500;
+  }
+  .m-sign-row .m-info span{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.66rem;
+    color:var(--text-muted);
+  }
+
+  /* ---------- Center hero ---------- */
+  .center{
+    padding:44px clamp(16px,3vw,40px) 60px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    text-align:center;
+  }
+
+  .wheel-wrap{
+    position:relative;
+    width:min(380px, 82vw);
+    margin:0 auto 10px;
+  }
+  .wheel-wrap svg{
+    width:100%; height:auto;
+    display:block;
+  }
+  @media (prefers-reduced-motion: no-preference){
+    .wheel-rotate{
+      animation:spin 140s linear infinite;
+      transform-origin:200px 200px;
+    }
+  }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+
+  .search-heading{
+    font-style:italic;
+    font-weight:500;
+    font-size:clamp(1.6rem, 3vw, 2.3rem);
+    margin:6px 0 22px;
+    color:var(--text-primary);
+  }
+
+  .search-form{
+    display:flex;
+    gap:10px;
+    align-items:center;
+    justify-content:center;
+    flex-wrap:wrap;
+    margin-bottom:8px;
+  }
+  .search-form input[type="date"]{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.95rem;
+    padding:13px 16px;
+    background:var(--bg-panel);
+    border:1px solid var(--line);
+    border-radius:10px;
+    color:var(--text-primary);
+    color-scheme:dark;
+    min-width:210px;
+  }
+  .search-form input[type="date"]:hover{ border-color:var(--gold); }
+
+  .search-form button{
+    padding:13px 26px;
+    background:var(--gold);
+    border:1px solid var(--gold);
+    border-radius:10px;
+    color:var(--bg-deep);
+    font-weight:500;
+    font-size:0.95rem;
+    letter-spacing:0.02em;
+    cursor:pointer;
+    transition:background 0.15s ease, transform 0.1s ease;
+  }
+  .search-form button:hover{ background:var(--gold-soft); }
+  .search-form button:active{ transform:scale(0.97); }
+
+  .search-hint{
+    font-size:0.75rem;
+    color:var(--text-muted);
+    margin-bottom:34px;
+  }
+
+  .result-card{
+    width:100%;
+    max-width:620px;
+    margin-top:10px;
+    padding:30px 34px;
+    background:var(--bg-panel);
+    border:1px solid var(--line);
+    border-radius:16px;
+    box-shadow:var(--shadow);
+    text-align:left;
+    opacity:0;
+    transform:translateY(8px);
+    transition:opacity 0.35s ease, transform 0.35s ease;
+  }
+  .result-card.show{ opacity:1; transform:translateY(0); }
+  .result-card.hidden-init{ display:none; }
+
+  .result-head{
+    display:flex;
+    align-items:center;
+    gap:16px;
+    margin-bottom:6px;
+  }
+  .result-head .g{
+    font-size:2.6rem;
+    color:var(--gold);
+    line-height:1;
+    text-shadow:0 0 20px rgba(201,162,39,0.4);
+  }
+  .result-head h3{
+    font-style:italic;
+    font-weight:500;
+    font-size:1.9rem;
+    color:var(--text-primary);
+  }
+  .result-meta{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.7rem;
+    color:var(--text-muted);
+    margin:2px 0 18px;
+    letter-spacing:0.05em;
+  }
+  .result-card p{
+    font-size:0.92rem;
+    line-height:1.7;
+    color:#D9D5CA;
+    margin:0 0 14px;
+  }
+  .result-card p:last-child{ margin-bottom:0; }
+
+  .error-msg{
+    color:#E68A8A;
+    font-size:0.85rem;
+    margin-top:6px;
+  }
+
+  footer{
+    position:relative; z-index:1;
+    text-align:center;
+    padding:26px 20px 34px;
+    border-top:1px solid var(--line-soft);
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.68rem;
+    letter-spacing:0.1em;
+    color:var(--text-muted);
+  }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 980px){
+    main{ grid-template-columns:1fr; }
+    .panel.left{ border-right:none; border-top:1px solid var(--line-soft); order:2; }
+    .panel.right{ border-left:none; border-top:1px solid var(--line-soft); order:3; }
+    .center{ order:1; }
+    header.site-head{ justify-content:center; text-align:center; }
+    .clock-block{ text-align:center; width:100%; }
+  }
+</style>
+</head>
+<body>
+
+<div class="stars" aria-hidden="true"></div>
+
+<header class="site-head">
+  <div class="brand">
+    <span class="brand-glyph" aria-hidden="true">✶</span>
+    <div>
+      <h1>Discover your zodiac sign</h1>
+      <p>Mapa astrológico interativo</p>
+    </div>
+  </div>
+  <div class="clock-block">
+    <div class="time" id="liveTime">--:--:--</div>
+    <div class="date" id="liveDate">carregando data…</div>
+    <div class="today-sign" id="todaySign">
+      <span class="g">✶</span><span id="todaySignText">calculando o signo do dia…</span>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <!-- LEFT: 12 signs -->
+  <section class="panel left" aria-labelledby="left-heading">
+    <span class="eyebrow">Tabela zodiacal</span>
+    <h2 id="left-heading">Os 12 signos</h2>
+    <span class="sub">clique para ver as características</span>
+    <ul class="sign-list" id="signList"></ul>
+    <div class="detail-box" id="signDetail">
+      <p class="placeholder">Selecione um signo para ver suas principais características.</p>
+    </div>
+  </section>
+
+  <!-- CENTER: wheel + search -->
+  <section class="center" aria-labelledby="search-heading">
+    <div class="wheel-wrap" aria-hidden="true">
+      <svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+        <g class="wheel-rotate">
+          <circle cx="200" cy="200" r="188" fill="none" stroke="rgba(201,162,39,0.35)" stroke-width="1"/>
+          <circle cx="200" cy="200" r="150" fill="none" stroke="rgba(155,147,217,0.22)" stroke-width="1"/>
+          <circle cx="200" cy="200" r="112" fill="none" stroke="rgba(201,162,39,0.18)" stroke-width="1"/>
+          <g id="wheelTicks" stroke="rgba(201,162,39,0.3)" stroke-width="1"></g>
+          <g id="wheelGlyphs" font-family="Cormorant Garamond, serif" font-size="20" fill="#C9A227" text-anchor="middle"></g>
+        </g>
+        <circle cx="200" cy="200" r="70" fill="#121A3D" stroke="rgba(201,162,39,0.4)" stroke-width="1"/>
+        <text x="200" y="197" text-anchor="middle" font-family="Cormorant Garamond, serif" font-style="italic" font-size="17" fill="#F1EDE1">zodíaco</text>
+        <text x="200" y="215" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" letter-spacing="2" fill="#8891B8">12 SIGNOS</text>
+      </svg>
+    </div>
+
+    <h2 class="search-heading" id="search-heading">Descubra qual é o teu signo</h2>
+
+    <form class="search-form" id="searchForm">
+      <input type="date" id="birthDate" name="birthDate" aria-label="Data de nascimento" required>
+      <button type="submit">Revelar signo</button>
+    </form>
+    <div class="search-hint">Informe sua data de nascimento para ver o signo e suas características.</div>
+
+    <div class="result-card hidden-init" id="resultCard">
+      <div class="result-head">
+        <span class="g" id="resG">✶</span>
+        <h3 id="resName">—</h3>
+      </div>
+      <div class="result-meta" id="resMeta"></div>
+      <p id="resP1"></p>
+      <p id="resP2"></p>
+      <p id="resP3"></p>
+    </div>
+    <div class="error-msg" id="errorMsg" style="display:none;">Por favor, selecione uma data válida.</div>
+  </section>
+
+  <!-- RIGHT: 12 months -->
+  <section class="panel right" aria-labelledby="right-heading">
+    <span class="eyebrow">Calendário</span>
+    <h2 id="right-heading">Meses do ano</h2>
+    <span class="sub">clique para ver os signos do mês</span>
+    <ul class="month-list" id="monthList"></ul>
+    <div class="month-detail" id="monthDetail">
+      <p class="placeholder">Selecione um mês para ver os signos correspondentes.</p>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  ✶ discover your zodiac sign — feito com interesse pelo céu e pelas estrelas
+</footer>
+
+<script>
+(function(){
+
+  // ---------------- DATA ----------------
+  const SIGNS = [
+    {
+      key:"aries", name:"Áries", glyph:"♈", element:"Fogo",
+      start:[3,21], end:[4,19],
+      traits:["Corajoso","Impulsivo","Competitivo","Independente","Sincero","Enérgico"],
+      p:[
+        "Áries é o primeiro signo do zodíaco e carrega a energia de um novo começo. Quem nasce sob este signo costuma agir antes de pensar demais, guiado por uma coragem natural diante do desconhecido.",
+        "No campo emocional, arianos tendem a ser diretos e sinceros, preferindo dizer o que pensam a rodear um assunto. Essa franqueza às vezes soa como impaciência, mas nasce do desejo genuíno de resolver as coisas depressa.",
+        "Regidos por Marte, o planeta da ação, costumam se destacar em desafios que exigem iniciativa e espírito competitivo. O maior aprendizado de um ariano é equilibrar essa pressa natural com paciência e escuta."
+      ]
+    },
+    {
+      key:"touro", name:"Touro", glyph:"♉", element:"Terra",
+      start:[4,20], end:[5,20],
+      traits:["Determinado","Prático","Leal","Sensorial","Persistente","Estável"],
+      p:[
+        "Touro é regido por Vênus e carrega um apreço profundo pelo conforto, pela beleza e pela estabilidade. Pessoas deste signo costumam construir suas vidas com paciência, preferindo bases sólidas a decisões apressadas.",
+        "A lealdade é uma das marcas mais fortes do taurino: uma vez conquistada a confiança, ele se torna um parceiro constante e confiável, tanto na amizade quanto no amor.",
+        "Sua relação com o mundo passa muito pelos sentidos — comida boa, texturas agradáveis, música e natureza o nutrem. O desafio do touro é lidar com mudanças bruscas sem se apegar demais à zona de conforto."
+      ]
+    },
+    {
+      key:"gemeos", name:"Gêmeos", glyph:"♊", element:"Ar",
+      start:[5,21], end:[6,20],
+      traits:["Comunicativo","Curioso","Versátil","Espirituoso","Sociável","Adaptável"],
+      p:[
+        "Gêmeos é regido por Mercúrio, planeta da comunicação, e isso se reflete numa mente rápida e curiosa que salta de um assunto a outro com facilidade. Poucos signos conversam com tanta naturalidade sobre tantos temas diferentes.",
+        "A versatilidade é o superpoder geminiano: adapta-se rapidamente a novos ambientes, pessoas e ideias, o que o torna ótimo companheiro em situações imprevisíveis.",
+        "Por gostar tanto de variedade, pode parecer inconstante às vezes, mas essa inquietação é apenas fome de aprender. O desafio de Gêmeos é aprofundar-se em vez de apenas colecionar novidades."
+      ]
+    },
+    {
+      key:"cancer", name:"Câncer", glyph:"♋", element:"Água",
+      start:[6,21], end:[7,22],
+      traits:["Sensível","Protetor","Intuitivo","Acolhedor","Nostálgico","Leal"],
+      p:[
+        "Câncer é regido pela Lua e vive intensamente o mundo das emoções. É um signo profundamente ligado à família, à casa e às memórias afetivas, cultivando vínculos com muito cuidado.",
+        "A intuição canceriana é aguçada: costuma perceber o que os outros sentem antes mesmo de ouvir uma palavra, o que o torna um ombro amigo natural para quem precisa de apoio.",
+        "Sua sensibilidade pede segurança emocional para florescer — quando se sente protegido, revela uma generosidade enorme. O aprendizado do caranguejo é não se fechar na própria concha diante do medo de se machucar."
+      ]
+    },
+    {
+      key:"leao", name:"Leão", glyph:"♌", element:"Fogo",
+      start:[7,23], end:[8,22],
+      traits:["Confiante","Generoso","Criativo","Caloroso","Orgulhoso","Carismático"],
+      p:[
+        "Leão é regido pelo Sol e irradia uma presença marcante onde quer que esteja. Costuma ter um talento natural para liderar, entreter e inspirar as pessoas ao seu redor.",
+        "A generosidade leonina é genuína: quando ama, ama com intensidade e cuida de perto de quem considera seu. Em troca, valoriza reconhecimento e admiração sincera.",
+        "Criativo por natureza, gosta de expressar sua individualidade de forma marcante. O desafio do leão é lidar com a vaidade e o orgulho, aprendendo que brilhar não exige ofuscar os outros."
+      ]
+    },
+    {
+      key:"virgem", name:"Virgem", glyph:"♍", element:"Terra",
+      start:[8,23], end:[9,22],
+      traits:["Analítico","Detalhista","Prestativo","Organizado","Racional","Perfeccionista"],
+      p:[
+        "Virgem é regido por Mercúrio e possui uma mente analítica que gosta de entender como as coisas funcionam nos mínimos detalhes. É um dos signos mais organizados e metódicos do zodíaco.",
+        "O desejo de ser útil é central para os virginianos, que costumam demonstrar carinho através de gestos práticos: resolver problemas, cuidar de detalhes e melhorar tudo ao redor.",
+        "Essa busca por aperfeiçoamento pode se voltar contra si mesmo em forma de autocrítica excessiva. O aprendizado de Virgem é aceitar que o imperfeito também tem valor e beleza."
+      ]
+    },
+    {
+      key:"libra", name:"Libra", glyph:"♎", element:"Ar",
+      start:[9,23], end:[10,22],
+      traits:["Diplomático","Charmoso","Justo","Sociável","Estético","Conciliador"],
+      p:[
+        "Libra é regido por Vênus e tem no equilíbrio o seu maior valor. Busca harmonia nas relações, na estética e nas decisões, evitando ao máximo conflitos desnecessários.",
+        "O charme libriano é natural: sabe conversar, ouvir e mediar, o que o torna excelente em negociações e em manter a paz em grupos.",
+        "Essa vontade de agradar a todos, no entanto, pode dificultar a tomada de decisões. O desafio de Libra é aprender a escolher um lado sem medo de desagradar."
+      ]
+    },
+    {
+      key:"escorpiao", name:"Escorpião", glyph:"♏", element:"Água",
+      start:[10,23], end:[11,21],
+      traits:["Intenso","Determinado","Perceptivo","Misterioso","Leal","Transformador"],
+      p:[
+        "Escorpião é regido por Plutão e Marte, o que lhe confere uma intensidade emocional rara. Vive tudo profundamente, sem meios-termos, seja no amor, no trabalho ou nas amizades.",
+        "Sua percepção é afiada: enxerga além da superfície e raramente se deixa enganar. Por isso, valoriza muito a lealdade e não perdoa facilmente traições.",
+        "É um signo ligado à transformação — sabe se reinventar após as crises, como uma verdadeira travessia. O aprendizado escorpiano é confiar mais nos outros sem perder essa força interior."
+      ]
+    },
+    {
+      key:"sagitario", name:"Sagitário", glyph:"♐", element:"Fogo",
+      start:[11,22], end:[12,21],
+      traits:["Aventureiro","Otimista","Filosófico","Livre","Honesto","Expansivo"],
+      p:[
+        "Sagitário é regido por Júpiter, o planeta da expansão, e carrega um apetite constante por novos horizontes, sejam eles geográficos, culturais ou intelectuais.",
+        "O otimismo sagitariano é contagiante: enxerga oportunidades onde outros veem obstáculos, e adora compartilhar suas descobertas e visões de mundo com quem estiver por perto.",
+        "A liberdade é inegociável para esse signo, que se sente sufocado por rotinas rígidas. O desafio de Sagitário é aprender a se comprometer sem sentir que está perdendo sua independência."
+      ]
+    },
+    {
+      key:"capricornio", name:"Capricórnio", glyph:"♑", element:"Terra",
+      start:[12,22], end:[1,19],
+      traits:["Disciplinado","Ambicioso","Responsável","Paciente","Pragmático","Resiliente"],
+      p:[
+        "Capricórnio é regido por Saturno e tem uma relação especial com o tempo, a disciplina e a construção de longo prazo. Costuma traçar metas claras e trabalhar com constância até alcançá-las.",
+        "A responsabilidade é uma marca registrada: é o tipo de pessoa em quem se pode confiar quando o assunto é compromisso e palavra dada.",
+        "Sua resiliência o ajuda a atravessar dificuldades sem desistir, mas pode levá-lo a acumular peso demais sobre os próprios ombros. O aprendizado capricorniano é permitir-se descansar e pedir ajuda."
+      ]
+    },
+    {
+      key:"aquario", name:"Aquário", glyph:"♒", element:"Ar",
+      start:[1,20], end:[2,18],
+      traits:["Original","Independente","Idealista","Inovador","Humanitário","Racional"],
+      p:[
+        "Aquário é regido por Urano e Saturno, o que combina originalidade com uma visão firme de futuro. Costuma pensar de forma diferente do padrão, com ideias à frente do seu tempo.",
+        "O senso de coletividade é forte: se importa genuinamente com causas sociais e costuma se sentir motivado por projetos que beneficiem um grupo, não apenas a si mesmo.",
+        "Prezar tanto pela independência pode, às vezes, criar distância emocional. O aprendizado de Aquário é permitir-se vulnerabilidade sem perder sua identidade única."
+      ]
+    },
+    {
+      key:"peixes", name:"Peixes", glyph:"♓", element:"Água",
+      start:[2,19], end:[3,20],
+      traits:["Sonhador","Empático","Criativo","Intuitivo","Sensível","Compassivo"],
+      p:[
+        "Peixes é o último signo do zodíaco e reúne um pouco da essência de todos os outros. Regido por Netuno, tem uma imaginação fértil e uma sensibilidade artística marcante.",
+        "A empatia piscina é quase absorvente: sente as emoções alheias como se fossem próprias, o que o torna um ouvinte compassivo, mas também vulnerável a se perder nos sentimentos dos outros.",
+        "Vive um pouco entre o mundo real e o mundo dos sonhos, encontrando ali sua fonte de criatividade. O desafio de Peixes é manter os pés no chão sem perder a magia de sua imaginação."
+      ]
+    }
+  ];
+
+  const MONTHS = [
+    "Janeiro","Fevereiro","Março","Abril","Maio","Junho",
+    "Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"
+  ];
+
+  function findSignByMonthDay(month, day){
+    for(const s of SIGNS){
+      const [sm, sd] = s.start;
+      const [em, ed] = s.end;
+      if(sm > em){ // wraps around new year (Capricórnio)
+        if((month === sm && day >= sd) || (month === em && day <= ed)) return s;
+      } else {
+        if((month === sm && day >= sd) || (month === em && day <= ed)) return s;
+        if(month > sm && month < em) return s;
+      }
+    }
+    return null;
+  }
+
+  function fmtDate(month, day){
+    return day + " de " + MONTHS[month-1];
+  }
+
+  function signsForMonth(monthIndex){ // 1-12
+    const results = [];
+    for(const s of SIGNS){
+      const [sm, sd] = s.start;
+      const [em, ed] = s.end;
+      if(sm === monthIndex || em === monthIndex){
+        results.push(s);
+      } else if(sm > em && monthIndex > sm) {
+        // shouldn't normally happen given our data, safety net
+      }
+    }
+    // ensure two distinct, ordered by start day appearing in this month
+    return results;
+  }
+
+  // ---------------- LEFT PANEL: sign list ----------------
+  const signListEl = document.getElementById('signList');
+  const signDetailEl = document.getElementById('signDetail');
+
+  SIGNS.forEach(s => {
+    const li = document.createElement('li');
+    const btn = document.createElement('button');
+    btn.type = "button";
+    btn.dataset.key = s.key;
+    btn.innerHTML = '<span class="g" aria-hidden="true">'+s.glyph+'</span>' +
+                    '<span>'+s.name+'</span>' +
+                    '<span class="dates-mini">'+s.start[1]+'/'+s.start[0]+'–'+s.end[1]+'/'+s.end[0]+'</span>';
+    btn.setAttribute('aria-pressed','false');
+    btn.addEventListener('click', () => selectSign(s.key));
+    li.appendChild(btn);
+    signListEl.appendChild(li);
+  });
+
+  function selectSign(key){
+    const s = SIGNS.find(x => x.key === key);
+    if(!s) return;
+    [...signListEl.querySelectorAll('button')].forEach(b => {
+      const active = b.dataset.key === key;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-pressed', active ? 'true':'false');
+    });
+    signDetailEl.innerHTML =
+      '<div class="d-head"><span class="g" aria-hidden="true">'+s.glyph+'</span><h3>'+s.name+'</h3></div>' +
+      '<div class="d-range">'+fmtDate(s.start[0],s.start[1])+' — '+fmtDate(s.end[0],s.end[1])+' · elemento '+s.element+'</div>' +
+      '<div class="trait-tags">' + s.traits.map(t => '<span>'+t+'</span>').join('') + '</div>';
+  }
+
+  // ---------------- RIGHT PANEL: months ----------------
+  const monthListEl = document.getElementById('monthList');
+  const monthDetailEl = document.getElementById('monthDetail');
+
+  MONTHS.forEach((name, idx) => {
+    const li = document.createElement('li');
+    const btn = document.createElement('button');
+    btn.type = "button";
+    btn.dataset.month = idx + 1;
+    btn.textContent = name;
+    btn.setAttribute('aria-pressed','false');
+    btn.addEventListener('click', () => selectMonth(idx+1, name));
+    li.appendChild(btn);
+    monthListEl.appendChild(li);
+  });
+
+  function selectMonth(monthIndex, name){
+    [...monthListEl.querySelectorAll('button')].forEach(b => {
+      const active = Number(b.dataset.month) === monthIndex;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-pressed', active ? 'true':'false');
+    });
+    const signs = signsForMonth(monthIndex);
+    let rows = '';
+    signs.forEach(s => {
+      rows += '<div class="m-sign-row"><span class="g" aria-hidden="true">'+s.glyph+'</span>' +
+        '<div class="m-info"><b>'+s.name+'</b><span>'+fmtDate(s.start[0],s.start[1])+' — '+fmtDate(s.end[0],s.end[1])+'</span></div></div>';
+    });
+    monthDetailEl.innerHTML = '<div class="m-title">Signos de '+name+'</div>' + rows;
+  }
+
+  // ---------------- CENTER: search ----------------
+  const searchForm = document.getElementById('searchForm');
+  const birthDateInput = document.getElementById('birthDate');
+  const resultCard = document.getElementById('resultCard');
+  const errorMsg = document.getElementById('errorMsg');
+
+  searchForm.addEventListener('submit', function(e){
+    e.preventDefault();
+    const val = birthDateInput.value;
+    if(!val){
+      errorMsg.style.display = 'block';
+      resultCard.classList.remove('show');
+      return;
+    }
+    errorMsg.style.display = 'none';
+    const parts = val.split('-'); // yyyy-mm-dd
+    const month = parseInt(parts[1],10);
+    const day = parseInt(parts[2],10);
+    const sign = findSignByMonthDay(month, day);
+    if(!sign){
+      errorMsg.textContent = "Não foi possível identificar o signo para essa data.";
+      errorMsg.style.display = 'block';
+      return;
+    }
+    renderResult(sign);
+  });
+
+  function renderResult(s){
+    document.getElementById('resG').textContent = s.glyph;
+    document.getElementById('resName').textContent = s.name;
+    document.getElementById('resMeta').textContent =
+      fmtDate(s.start[0],s.start[1]) + ' — ' + fmtDate(s.end[0],s.end[1]) + ' · elemento ' + s.element;
+    document.getElementById('resP1').textContent = s.p[0];
+    document.getElementById('resP2').textContent = s.p[1];
+    document.getElementById('resP3').textContent = s.p[2];
+    resultCard.classList.remove('hidden-init');
+    requestAnimationFrame(() => resultCard.classList.add('show'));
+  }
+
+  // ---------------- HEADER: live clock + today's sign ----------------
+  const liveTimeEl = document.getElementById('liveTime');
+  const liveDateEl = document.getElementById('liveDate');
+  const todaySignTextEl = document.getElementById('todaySignText');
+  const todaySignGlyphEl = document.querySelector('#todaySign .g');
+
+  const DATE_FMT = new Intl.DateTimeFormat('pt-BR', { day:'2-digit', month:'long', year:'numeric' });
+
+  function tick(){
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2,'0');
+    const mm = String(now.getMinutes()).padStart(2,'0');
+    const ss = String(now.getSeconds()).padStart(2,'0');
+    liveTimeEl.textContent = hh+':'+mm+':'+ss;
+    liveDateEl.textContent = DATE_FMT.format(now);
+
+    const sign = findSignByMonthDay(now.getMonth()+1, now.getDate());
+    if(sign){
+      todaySignTextEl.textContent = 'Hoje: ' + sign.name;
+      todaySignGlyphEl.textContent = sign.glyph;
+    }
+  }
+  tick();
+  setInterval(tick, 1000);
+
+  // ---------------- WHEEL: build ticks + glyphs ----------------
+  const ticksG = document.getElementById('wheelTicks');
+  const glyphsG = document.getElementById('wheelGlyphs');
+  const CX = 200, CY = 200, R_TICK_OUT = 188, R_TICK_IN = 178, R_GLYPH = 131;
+
+  SIGNS.forEach((s, i) => {
+    const angle = (i * 30) - 90; // start at top, 30deg per sign
+    const rad = angle * Math.PI / 180;
+    const midRad = (angle + 15) * Math.PI / 180;
+
+    const x1 = CX + R_TICK_OUT * Math.cos(rad);
+    const y1 = CY + R_TICK_OUT * Math.sin(rad);
+    const x2 = CX + (R_TICK_IN - 40) * Math.cos(rad);
+    const y2 = CY + (R_TICK_IN - 40) * Math.sin(rad);
+    const line = document.createElementNS('http://www.w3.org/2000/svg','line');
+    line.setAttribute('x1', x1); line.setAttribute('y1', y1);
+    line.setAttribute('x2', x2); line.setAttribute('y2', y2);
+    ticksG.appendChild(line);
+
+    const gx = CX + R_GLYPH * Math.cos(midRad);
+    const gy = CY + R_GLYPH * Math.sin(midRad) + 7;
+    const text = document.createElementNS('http://www.w3.org/2000/svg','text');
+    text.setAttribute('x', gx);
+    text.setAttribute('y', gy);
+    text.textContent = s.glyph;
+    glyphsG.appendChild(text);
+  });
+
+})();
+</script>
+</body>
+</html>
